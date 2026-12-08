@@ -61,11 +61,12 @@ function bouquetPoints(n: number) {
 }
 const ROSE_PTS = bouquetPoints(CONFIG.letter.roses);
 // Дэлгэцийг бүхэлд нь бүрхэх цэцэг: төвөөсөө гадагш дэлбээлнэ
-const FIELD_FLOWERS = ["🌸", "🌷", "🌹", "🌺", "🌼", "💐", "💮", "🌸", "🌷", "🌹"];
+// Голдуу том баглаа цэцэг, дунд нь сарнай, алтанзул
+const FIELD_FLOWERS = ["💐", "💐", "💐", "🌹", "💐", "💐", "🌷", "💐", "💐", "🌸"];
 function makeFlowerField(): Bloom[] {
   const w = innerWidth;
   const h = innerHeight;
-  const cell = w < 500 ? 46 : 58;
+  const cell = w < 500 ? 52 : 68; // нягт байрлуулаад
   const cx = w / 2;
   const cy = h / 2;
   const max = Math.hypot(cx, cy);
@@ -77,7 +78,7 @@ function makeFlowerField(): Bloom[] {
       out.push({
         x: px,
         y: py,
-        size: cell * (0.95 + Math.random() * 0.5),
+        size: cell * (1.7 + Math.random() * 0.7), // том том, давхцуулж бөөгнүүлнэ
         delay: (Math.hypot(px - cx, py - cy) / max) * 2.6 + Math.random() * 0.35,
         rot: (Math.random() - 0.5) * 50,
         e: FIELD_FLOWERS[(Math.random() * FIELD_FLOWERS.length) | 0],
@@ -959,8 +960,8 @@ export default function Invitation() {
 /* Хуруугаар хүрэхэд цэцгүүд хоёр тийш түлхэгдэж зай гаргаад, тавихад найгасаар буцна */
 function FlowerField({ field }: { field: Bloom[] }) {
   const ref = useRef<HTMLDivElement>(null);
-  const R = 110; // хүрэлцэх радиус (px)
-  const PUSH = 80; // хамгийн их түлхэлт (px)
+  const R = 150; // хүрэлцэх радиус (px)
+  const PUSH = 120; // хамгийн их түлхэлт (px)
 
   const push = (x: number, y: number) => {
     const spans = ref.current?.querySelectorAll<HTMLSpanElement>(".bloom");
