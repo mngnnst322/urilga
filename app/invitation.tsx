@@ -603,7 +603,6 @@ export default function Invitation() {
             ) : (
               <div className={"reply" + (futureSending ? " sending" : "")}>
                 <h1 className="f-title future-title">Хамгийн аз жаргалтай ирээдүйн тухай бичээрэй ✨</h1>
-                <p className="f-sub">Бид хаана, юу хийж, ямар байгаа бол? Мөрөөдлөө чөлөөтэй бичээрэй.</p>
                 <textarea
                   className="reply-box"
                   aria-label="Аз жаргалтай ирээдүй"
