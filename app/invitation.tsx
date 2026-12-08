@@ -606,7 +606,6 @@ export default function Invitation() {
                 <textarea
                   className="reply-box"
                   aria-label="Аз жаргалтай ирээдүй"
-                  placeholder="10 жилийн дараа бид…"
                   value={future}
                   maxLength={2000}
                   rows={6}
