@@ -93,7 +93,8 @@ export function Fortune({ onSeen, onNext }: { onSeen: (t: string) => void; onNex
   const [n, setN] = useState(0);
 
   const crack = () => {
-    const pool = G.fortunes.filter((f) => f !== msg);
+    // Нэгээс олон зурвас байвал өмнөхөө давтахгүй; ганц бол үргэлж тэрийг
+    const pool = G.fortunes.length > 1 ? G.fortunes.filter((f) => f !== msg) : G.fortunes;
     const t = pool[(Math.random() * pool.length) | 0];
     setMsg(t);
     setN((x) => x + 1);
