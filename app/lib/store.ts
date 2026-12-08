@@ -20,6 +20,7 @@ export type Rsvp = {
   hugBack?: boolean; // тэврэлт буцааж илгээсэн
   fortunes?: string[]; // хагалсан азын жигнэрэгүүд
   coupons?: string[]; // сонгосон купонууд
+  tree?: string[]; // гацуур дээр өлгөсөн тоглоомууд
   userAgent?: string;
 };
 

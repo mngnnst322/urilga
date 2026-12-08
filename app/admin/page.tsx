@@ -97,6 +97,8 @@ async function Admin({ searchParams }: { searchParams: PageProps<"/admin">["sear
             <span>{r.fortunes?.length ? r.fortunes.join(" · ") : "—"}</span>
             <small>Сонгосон купон 🎟️</small>
             <span>{r.coupons?.length ? r.coupons.join(", ") : "—"}</span>
+            <small>Гацуур 🎄</small>
+            <span>{r.tree?.length ? `${r.tree.length} тоглоом: ${r.tree.join(" ")}` : "—"}</span>
             <small>Зүрх 💗</small>
             <span>{r.heartSent ? "илгээсэн" : "—"}</span>
             <small>Сүүлд</small>

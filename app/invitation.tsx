@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { CONFIG, type DateType } from "./config";
-import { Coupons, Fortune, HeartGame } from "./games";
+import { Coupons, Fortune, HeartGame, TreeDecorator } from "./games";
 
 const DOW = ["Ня", "Да", "Мя", "Лх", "Пү", "Ба", "Бя"];
 const DOW_FULL = ["Ням", "Даваа", "Мягмар", "Лхагва", "Пүрэв", "Баасан", "Бямба"];
@@ -61,6 +61,14 @@ function bouquetPoints(n: number) {
 }
 const ROSE_PTS = bouquetPoints(CONFIG.letter.roses);
 // Дэлгэцийг бүхэлд нь бүрхэх цэцэг: төвөөсөө гадагш дэлбээлнэ
+// Цас: тогтмол байрлал (санамсаргүй биш, тэгэхээр render цэвэр)
+const SNOW = Array.from({ length: 34 }, (_, i) => ({
+  left: (i * 37) % 100,
+  size: 10 + ((i * 7) % 12),
+  dur: 6 + ((i * 13) % 6),
+  delay: 4 + ((i * 11) % 60) / 10,
+}));
+
 // Голдуу том баглаа цэцэг, дунд нь сарнай, алтанзул
 const FIELD_FLOWERS = ["💐", "💐", "💐", "🌹", "💐", "💐", "🌷", "💐", "💐", "🌸"];
 function makeFlowerField(): Bloom[] {
@@ -721,7 +729,30 @@ export default function Invitation() {
       )}
 
       {/* 18. Дэлгэц дүүрэн цэцэг */}
-      {screen === 18 && <FlowerField field={field} />}
+      {screen === 18 && (
+        <FlowerField
+          field={field}
+          onTree={() => {
+            track({ step: "🎄 Гацуур чимэглэж эхэлсэн" });
+            go(19);
+          }}
+        />
+      )}
+
+      {/* 19. Гацуур чимэглэх */}
+      {screen === 19 && (
+        <section className="screen">
+          <TreeDecorator
+            onDone={(toys, x, y) => {
+              burst(x, y);
+              rain(["❄️", "✨", "⭐", "🎁"]);
+              toast("🎄 Хамгийн гоё гацуур боллоо!");
+              track({ step: "🎄 Гацуураа чимэглэсэн", tree: toys });
+            }}
+          />
+          <Petals petals={petals} />
+        </section>
+      )}
 
       {/* 1. Асуулт */}
       {screen === 1 && (
@@ -957,7 +988,7 @@ export default function Invitation() {
 }
 
 /* Хуруугаар хүрэхэд цэцгүүд хоёр тийш түлхэгдэж зай гаргаад, тавихад найгасаар буцна */
-function FlowerField({ field }: { field: Bloom[] }) {
+function FlowerField({ field, onTree }: { field: Bloom[]; onTree: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const R = 150; // хүрэлцэх радиус (px)
   const PUSH = 120; // хамгийн их түлхэлт (px)
@@ -1012,9 +1043,22 @@ function FlowerField({ field }: { field: Bloom[] }) {
           {f.e}
         </span>
       ))}
+      {SNOW.map((f, i) => (
+        <span
+          key={"s" + i}
+          className="snow"
+          aria-hidden
+          style={{ left: f.left + "%", fontSize: f.size, animationDuration: f.dur + "s", animationDelay: f.delay + "s" }}
+        >
+          ❄
+        </span>
+      ))}
       <div className="finale">
         <p className="finale-line">{CONFIG.finale.line}</p>
         <p className="finale-name">{CONFIG.finale.name} 💗</p>
+        <button className="btn-pill finale-tree" onClick={onTree}>
+          🎄 Гацуураа чимэглэе
+        </button>
       </div>
     </div>
   );

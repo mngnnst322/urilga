@@ -1,6 +1,6 @@
 import { save, type Rsvp } from "../../lib/store";
 
-const FIELDS = ["name", "step", "noTries", "date", "time", "ride", "acts", "heartSent", "accepted", "reply", "future", "hugBack", "fortunes", "coupons"] as const;
+const FIELDS = ["name", "step", "noTries", "date", "time", "ride", "acts", "heartSent", "accepted", "reply", "future", "hugBack", "fortunes", "coupons", "tree"] as const;
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);

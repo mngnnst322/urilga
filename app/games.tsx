@@ -190,3 +190,130 @@ export function Coupons({ onUse, onNext }: { onUse: (t: string) => void; onNext:
     </div>
   );
 }
+
+/* 🎄 Гацуур чимэглэх: тоглоомоо сонгоод гацуур дээр дарж өлгөнө */
+type Toy = { e: string; x: number; y: number; id: number };
+const TIERS = [
+  { top: 6, h: 34, w: 50 },
+  { top: 24, h: 36, w: 72 },
+  { top: 44, h: 42, w: 94 },
+];
+const inTree = (x: number, y: number) =>
+  TIERS.some((t) => y >= t.top && y <= t.top + t.h && Math.abs(x - 50) <= ((y - t.top) / t.h) * (t.w / 2));
+// Гацуурын гэрэл: тогтмол байрлал [x%, y%]
+const LIGHTS: [number, number][] = [
+  [44, 22], [56, 30], [36, 40], [50, 44], [64, 48], [30, 58], [44, 62], [58, 64], [72, 66],
+  [22, 78], [36, 80], [50, 82], [64, 82], [78, 80],
+];
+const LIGHT_COLORS = ["#ff5c8a", "#ffd54a", "#7fd3ff", "#9dff8a", "#b98cff"];
+let tid = 0;
+
+export function TreeDecorator({ onDone }: { onDone: (toys: string[], x: number, y: number) => void }) {
+  const T = CONFIG.tree;
+  const [pick, setPick] = useState(T.toys[0]);
+  const [toys, setToys] = useState<Toy[]>([]);
+  const [lights, setLights] = useState(false);
+  const [star, setStar] = useState(false);
+  const [done, setDone] = useState(false);
+  const [hint, setHint] = useState(0);
+
+  const place = (e: React.PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 100;
+    const y = ((e.clientY - r.top) / r.height) * 100;
+    if (!inTree(x, y)) {
+      setHint((n) => n + 1);
+      return;
+    }
+    setToys((ts) => [...ts, { e: pick, x, y, id: ++tid }]);
+  };
+
+  return (
+    <div className="card tree-card">
+      <span className="buddy" aria-hidden>
+        ⛄
+      </span>
+      <span className="ok-badge">🎄 ШИНЭ ЖИЛИЙН ГАЦУУР</span>
+      <h1 className="f-title tree-title">{T.title}</h1>
+      <p className="f-sub">Тоглоомоо сонгоод гацуур дээрээ дарж өлгөөрэй</p>
+
+      <div className={"tree-stage" + (lights ? " lit" : "") + (done ? " done" : "")}>
+        <button className={"tree-star" + (star ? " on" : "")} onClick={() => setStar(true)} aria-label="Од асаах">
+          ★
+        </button>
+        <div className="tree-area" onPointerDown={place}>
+          {TIERS.map((t, i) => (
+            <i key={i} className="tree-tier" style={{ top: t.top + "%", height: t.h + "%", width: t.w + "%" }} />
+          ))}
+          {LIGHTS.map((l, i) => (
+            <b
+              key={i}
+              className="tree-light"
+              style={{ left: l[0] + "%", top: l[1] + "%", "--c": LIGHT_COLORS[i % LIGHT_COLORS.length], animationDelay: i * 0.15 + "s" } as React.CSSProperties}
+            />
+          ))}
+          {toys.map((t) => (
+            <span
+              key={t.id}
+              className="tree-toy"
+              style={{ left: t.x + "%", top: t.y + "%" }}
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                if (!done) setToys((ts) => ts.filter((x) => x.id !== t.id));
+              }}
+            >
+              {t.e}
+            </span>
+          ))}
+          <i className="tree-trunk" />
+        </div>
+        <div className="tree-gifts" aria-hidden>
+          🎁🎁
+        </div>
+      </div>
+      {hint > 0 && !done && (
+        <p key={hint} className="now-only">
+          Гацуур дээрээ дараарай 🎄
+        </p>
+      )}
+
+      {done ? (
+        <p className="letter-thanks">✨ Хамгийн гоё гацуур чинь бэлэн боллоо ✨</p>
+      ) : (
+        <>
+          <div className="toy-tray">
+            {T.toys.map((e) => (
+              <button key={e} className={"toy" + (pick === e ? " on" : "")} onClick={() => setPick(e)}>
+                {e}
+              </button>
+            ))}
+          </div>
+          <p className="tree-count">
+            {toys.length} тоглоом өлгөсөн · өлгөсөн тоглоом дээрээ дарвал авна
+          </p>
+          <div className="tree-acts">
+            <button className="btn-no" onClick={() => setLights((v) => !v)}>
+              💡 {lights ? "Гэрэл унтраах" : "Гэрэл асаах"}
+            </button>
+            <button
+              className="btn-pill"
+              disabled={toys.length === 0}
+              onClick={(e) => {
+                setDone(true);
+                setLights(true);
+                setStar(true);
+                onDone(
+                  toys.map((t) => t.e),
+                  e.clientX,
+                  e.clientY,
+                );
+              }}
+            >
+              ✨ Бэлэн боллоо
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

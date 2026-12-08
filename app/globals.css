@@ -494,3 +494,42 @@ body::after{bottom:-25vmax;right:-20vmax;background:radial-gradient(circle,#e5d6
 .flower-field .bloom{transition:translate .9s cubic-bezier(.25,1.9,.45,.8)}
 .flower-field .bloom.pushed{transition:translate .22s ease-out}
 .finale{pointer-events:none}
+
+/* ❄ цас (нэрийн дараа) */
+.snow{position:absolute;top:-30px;z-index:1;color:#fff;opacity:0;text-shadow:0 0 6px rgba(160,190,255,.9);pointer-events:none;
+  animation:snowFall linear infinite}
+@keyframes snowFall{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:.95}100%{opacity:.8;transform:translateY(110vh) rotate(200deg)}}
+.finale{pointer-events:none}
+.finale-tree{pointer-events:auto;margin-top:16px;opacity:0;transform:translateY(8px);animation:treeBtn .6s ease 4.4s forwards}
+@keyframes treeBtn{to{opacity:1;transform:none}}
+
+/* 🎄 гацуур чимэглэх */
+.tree-card{background:linear-gradient(180deg,rgba(234,244,255,.85),rgba(255,253,251,.8))}
+.tree-title{font-size:23px;margin-top:10px}
+.tree-stage{position:relative;width:min(290px,100%);margin:20px auto 4px}
+.tree-star{position:absolute;left:50%;top:-6px;z-index:3;transform:translateX(-50%);font-size:40px;line-height:1;color:#cfc6b8;
+  transition:color .4s,text-shadow .4s}
+.tree-star.on{color:#ffd54a;text-shadow:0 0 12px #ffe58a,0 0 28px #ffc93c;animation:starGlow2 1.8s ease-in-out infinite}
+@keyframes starGlow2{50%{transform:translateX(-50%) scale(1.12) rotate(10deg)}}
+.tree-area{position:relative;aspect-ratio:290/330;touch-action:manipulation;cursor:pointer}
+.tree-tier{position:absolute;left:50%;transform:translateX(-50%);clip-path:polygon(50% 0,100% 100%,0 100%);
+  background:linear-gradient(155deg,#4cc27c,#1f7a47 70%);filter:drop-shadow(0 6px 4px rgba(0,60,20,.15))}
+.tree-tier::after{content:"";position:absolute;inset:auto 0 0 0;height:12%;background:repeating-linear-gradient(90deg,#fff 0 10px,transparent 10px 18px);opacity:.55}
+.tree-trunk{position:absolute;left:50%;bottom:0;width:13%;height:11%;transform:translateX(-50%);border-radius:0 0 6px 6px;background:#8a5a3c}
+.tree-light{position:absolute;z-index:1;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%);background:#5d6b62;transition:background .4s}
+.tree-stage.lit .tree-light{background:var(--c);box-shadow:0 0 8px var(--c),0 0 16px var(--c);animation:bulb 1.6s ease-in-out infinite}
+.tree-toy{position:absolute;z-index:2;font-size:28px;line-height:1;transform:translate(-50%,-50%) scale(0);
+  animation:toyPop .35s cubic-bezier(.3,1.7,.5,1) forwards,toySwing 2.6s ease-in-out .4s infinite;cursor:pointer;
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
+@keyframes toyPop{to{transform:translate(-50%,-50%) scale(1)}}
+@keyframes toySwing{0%,100%{rotate:-6deg}50%{rotate:6deg}}
+.tree-gifts{position:absolute;right:4%;bottom:-6px;font-size:30px;letter-spacing:-6px}
+.toy-tray{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:14px}
+.toy{aspect-ratio:1;border-radius:12px;font-size:22px;background:#fff;border:1.5px solid #f3dde5;transition:transform .12s}
+.toy.on{border-color:#e0457b;background:#fff0f5;transform:scale(1.12);box-shadow:0 6px 14px rgba(224,69,123,.2)}
+.tree-count{margin-top:10px;font-size:12px;font-weight:700;color:var(--muted)}
+.tree-acts{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tree-acts .btn-pill{margin-top:0}
+.tree-acts .btn-pill:disabled{opacity:.45;cursor:not-allowed}
+.tree-stage.done{animation:bob 3s ease-in-out infinite}
+@media (max-width:380px){.toy-tray{grid-template-columns:repeat(6,1fr)}}
