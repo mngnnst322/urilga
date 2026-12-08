@@ -194,19 +194,47 @@ export function Coupons({ onUse, onNext }: { onUse: (t: string) => void; onNext:
 
 /* 🎄 Гацуур чимэглэх: тоглоомоо сонгоод гацуур дээр дарж өлгөнө */
 type Toy = { e: string; x: number; y: number; id: number };
+// Гацуурын давхаргууд (хувиар: top, өндөр, өргөн). inTree ба SVG хоёулаа үүнийг ашиглана.
 const TIERS = [
-  { top: 6, h: 34, w: 50 },
-  { top: 24, h: 36, w: 72 },
-  { top: 44, h: 42, w: 94 },
+  { top: 8, h: 26, w: 42 },
+  { top: 20, h: 28, w: 60 },
+  { top: 34, h: 30, w: 78 },
+  { top: 50, h: 34, w: 96 },
 ];
 const inTree = (x: number, y: number) =>
-  TIERS.some((t) => y >= t.top && y <= t.top + t.h && Math.abs(x - 50) <= ((y - t.top) / t.h) * (t.w / 2));
-// Гацуурын гэрэл: тогтмол байрлал [x%, y%]
-const LIGHTS: [number, number][] = [
-  [44, 22], [56, 30], [36, 40], [50, 44], [64, 48], [30, 58], [44, 62], [58, 64], [72, 66],
-  [22, 78], [36, 80], [50, 82], [64, 82], [78, 80],
-];
+  TIERS.some((t) => y >= t.top && y <= t.top + t.h + 3 && Math.abs(x - 50) <= ((y - t.top) / t.h) * (t.w / 2));
+
+// SVG координат (viewBox 0 0 100 100, preserveAspectRatio=none биш тул хувьтай тэнцүү)
+const tierPath = (t: (typeof TIERS)[number]) => {
+  const ax = 50, ay = t.top, by = t.top + t.h, hw = t.w / 2, n = 5;
+  let d = `M${ax} ${ay} L${ax + hw} ${by}`;
+  for (let k = 0; k < n; k++) {
+    const x1 = ax + hw - ((k + 1) * 2 * hw) / n;
+    const cx = (ax + hw - (k * 2 * hw) / n + x1) / 2;
+    d += ` Q${cx} ${by + 3.2} ${x1} ${by}`;
+  }
+  return d + " Z";
+};
+const snowPath = (t: (typeof TIERS)[number]) => {
+  const by = t.top + t.h - 1.2, hw = t.w / 2 - 2;
+  return `M${50 - hw} ${by} Q${50} ${by + 2.5} ${50 + hw} ${by}`;
+};
+// Гоёлын утас (алтан ширхэгтэй) ба түүн дагуух гэрлүүд
+const garland = (t: (typeof TIERS)[number], i: number) => {
+  const y0 = t.top + t.h * 0.62, hw = (t.w / 2) * 0.62 * ((y0 - t.top) / t.h) * 1.6;
+  const flip = i % 2 ? -1 : 1;
+  return { x0: 50 - hw * flip, y0: y0 - 3, cx: 50, cy: y0 + 5, x1: 50 + hw * flip, y1: y0 + 1 };
+};
+const GARLANDS = TIERS.map(garland);
+const LIGHTS: [number, number][] = GARLANDS.flatMap((g) =>
+  [0.12, 0.3, 0.5, 0.7, 0.88].map((u): [number, number] => [
+    (1 - u) ** 2 * g.x0 + 2 * (1 - u) * u * g.cx + u * u * g.x1,
+    (1 - u) ** 2 * g.y0 + 2 * (1 - u) * u * g.cy + u * u * g.y1,
+  ]),
+);
 const LIGHT_COLORS = ["#ff5c8a", "#ffd54a", "#7fd3ff", "#9dff8a", "#b98cff"];
+const STAGE_SNOW = Array.from({ length: 22 }, (_, i) => ({ l: (i * 41) % 100, d: (i * 7) % 9, s: 6 + ((i * 5) % 7), t: 5 + ((i * 3) % 5) }));
+const SKY_STARS = Array.from({ length: 18 }, (_, i) => ({ l: (i * 53) % 100, t: (i * 29) % 42, d: (i * 3) % 4 }));
 let tid = 0;
 
 export function TreeDecorator({ onDone }: { onDone: (toys: string[], x: number, y: number) => void }) {
@@ -239,18 +267,63 @@ export function TreeDecorator({ onDone }: { onDone: (toys: string[], x: number, 
       <p className="f-sub">Тоглоомоо сонгоод гацуур дээрээ дарж өлгөөрэй</p>
 
       <div className={"tree-stage" + (lights ? " lit" : "") + (done ? " done" : "")}>
-        <button className={"tree-star" + (star ? " on" : "")} onClick={() => setStar(true)} aria-label="Од асаах">
-          ★
-        </button>
+        {SKY_STARS.map((st, i) => (
+          <i key={"k" + i} className="sky-star" style={{ left: st.l + "%", top: st.t + "%", animationDelay: st.d + "s" }} />
+        ))}
+        <span className="sky-moon" aria-hidden>
+          🌙
+        </span>
+        {STAGE_SNOW.map((f, i) => (
+          <i
+            key={"f" + i}
+            className="stage-snow"
+            style={{ left: f.l + "%", width: f.s, height: f.s, animationDelay: f.d + "s", animationDuration: f.t + "s" }}
+          />
+        ))}
+        <div className="tree-aura" aria-hidden />
+        <div className="ground" aria-hidden />
+
         <div className="tree-area" onPointerDown={place}>
-          {TIERS.map((t, i) => (
-            <i key={i} className="tree-tier" style={{ top: t.top + "%", height: t.h + "%", width: t.w + "%" }} />
-          ))}
+          <svg className="tree-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+            <defs>
+              <linearGradient id="tg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#5fdc93" />
+                <stop offset=".55" stopColor="#1f8a50" />
+                <stop offset="1" stopColor="#11603a" />
+              </linearGradient>
+              <linearGradient id="gold" x1="0" x2="1">
+                <stop offset="0" stopColor="#fff2b0" />
+                <stop offset=".5" stopColor="#ffcf4a" />
+                <stop offset="1" stopColor="#e8a317" />
+              </linearGradient>
+            </defs>
+            <rect x="45" y="84" width="10" height="11" rx="1.5" fill="#7a4a2e" />
+            <rect x="45" y="84" width="3" height="11" fill="#9a6440" />
+            {[...TIERS].reverse().map((t, i) => (
+              <g key={i}>
+                <path d={tierPath(t)} fill="url(#tg)" />
+                <path d={tierPath(t)} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth=".6" />
+                <path d={snowPath(t)} fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="2.6 1.2" opacity=".92" />
+              </g>
+            ))}
+            {GARLANDS.map((g, i) => (
+              <path
+                key={"g" + i}
+                d={`M${g.x0} ${g.y0} Q${g.cx} ${g.cy} ${g.x1} ${g.y1}`}
+                fill="none"
+                stroke="url(#gold)"
+                strokeWidth="1.1"
+                strokeLinecap="round"
+                strokeDasharray=".1 1.9"
+                className="tinsel"
+              />
+            ))}
+          </svg>
           {LIGHTS.map((l, i) => (
             <b
               key={i}
               className="tree-light"
-              style={{ left: l[0] + "%", top: l[1] + "%", "--c": LIGHT_COLORS[i % LIGHT_COLORS.length], animationDelay: i * 0.15 + "s" } as React.CSSProperties}
+              style={{ left: l[0] + "%", top: l[1] + "%", "--c": LIGHT_COLORS[i % LIGHT_COLORS.length], animationDelay: (i % 7) * 0.2 + "s" } as React.CSSProperties}
             />
           ))}
           {toys.map((t) => (
@@ -264,12 +337,19 @@ export function TreeDecorator({ onDone }: { onDone: (toys: string[], x: number, 
               }}
             >
               {t.e}
+              <i className="toy-spark">✨</i>
             </span>
           ))}
-          <i className="tree-trunk" />
+          <button className={"tree-star" + (star ? " on" : "")} onPointerDown={(e) => { e.stopPropagation(); setStar(true); }} aria-label="Од асаах">
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path d="M12 1.5l3.1 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.3l-6.4 3.6 1.5-7.1L1.7 8.9l7.2-.8z" />
+            </svg>
+          </button>
         </div>
         <div className="tree-gifts" aria-hidden>
-          🎁🎁
+          <span className="g1">🎁</span>
+          <span className="g2">🎁</span>
+          <span className="g3">🎁</span>
         </div>
       </div>
       {hint > 0 && !done && (
